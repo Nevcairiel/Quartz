@@ -206,11 +206,16 @@ function CastBarTemplate:StartTimer(duration, deplete)
 end
 
 function CastBarTemplate:SetNameText(name)
-	if self.config.targetname and self.targetName and self.targetName ~= "" then
+	-- the target of a cast can be a secret string (a battleground flag), which can not be compared
+	local targetName = self.targetName
+	if issecretvalue(targetName) then
+		targetName = nil
+	end
+	if self.config.targetname and targetName and targetName ~= "" then
 		if self.config.targetnamestyle == "on" then
-			self.Text:SetFormattedText(L["%s on %s"], name, self.targetName)
+			self.Text:SetFormattedText(L["%s on %s"], name, targetName)
 		else
-			self.Text:SetFormattedText("%s -> %s", name, self.targetName)
+			self.Text:SetFormattedText("%s -> %s", name, targetName)
 		end
 	else
 		self.Text:SetText(name)
