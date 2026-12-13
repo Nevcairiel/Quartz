@@ -205,15 +205,38 @@ function CastBarTemplate:StartTimer(duration, deplete)
 	self.Spark:Show()
 end
 
+-- Splits a format string that holds the spell name and the target name into the text around
+-- the two values, so the target and the text that belongs to it can be left out together.
+local function SplitTargetFormat(fmt)
+	local text = format(fmt, "\001", "\002")
+	local before, between, after = text:match("^(.-)\001(.-)\002(.*)$")
+	if before then
+		return { nameFirst = true, before = before, between = between, after = after }
+	end
+	before, between, after = text:match("^(.-)\002(.-)\001(.*)$")
+	if before then
+		return { nameFirst = false, before = before, between = between, after = after }
+	end
+end
+
+local nameTextArrowFormat = SplitTargetFormat("%s -> %s")
+local nameTextOnFormat = SplitTargetFormat(L["%s on %s"]) or nameTextArrowFormat
+
+-- The target name can be a secret value, which can not be tested for an empty string.
+-- C_StringUtil.WrapString leaves out the target together with its text when it is empty,
+-- without the addon having to look at it.
 function CastBarTemplate:SetNameText(name)
-	if self.config.targetname and self.targetName and self.targetName ~= "" then
-		if self.config.targetnamestyle == "on" then
-			self.Text:SetFormattedText(L["%s on %s"], name, self.targetName)
-		else
-			self.Text:SetFormattedText("%s -> %s", name, self.targetName)
-		end
-	else
+	local target = self.targetName
+	if not self.config.targetname or (not issecretvalue(target) and (not target or target == "")) then
 		self.Text:SetText(name)
+		return
+	end
+
+	local fmt = self.config.targetnamestyle == "on" and nameTextOnFormat or nameTextArrowFormat
+	if fmt.nameFirst then
+		self.Text:SetFormattedText("%s%s%s", fmt.before, name, C_StringUtil.WrapString(target, fmt.between, fmt.after))
+	else
+		self.Text:SetFormattedText("%s%s%s", C_StringUtil.WrapString(target, fmt.before, fmt.between), name, fmt.after)
 	end
 end
 
