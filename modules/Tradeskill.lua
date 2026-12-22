@@ -23,9 +23,6 @@ local MODNAME = "Tradeskill"
 local Tradeskill = Quartz3:NewModule(MODNAME, "AceHook-3.0")
 local Player = Quartz3:GetModule("Player")
 
-local WoWRetail = (WOW_PROJECT_ID == WOW_PROJECT_MAINLINE)
-local WoWForever = (WOW_PROJECT_ID == WOW_PROJECT_CAMELOT)
-
 local TimeFmt = Quartz3.Util.TimeFormat
 
 local getOptions
@@ -94,27 +91,20 @@ function Tradeskill:OnEnable()
 	self:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", nil, "player")
 	self:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED", nil, "player")
 	self:RegisterUnitEvent("UNIT_SPELLCAST_DELAYED", nil, "player")
-	if WoWRetail or WoWForever then
-		if ProfessionsFrame then
-			self:SecureHook(ProfessionsFrame.CraftingPage, "CreateInternal", "DoTradeSkill")
-		else
-			self:RegisterEvent("ADDON_LOADED")
-		end
-	elseif C_TradeSkillUI and C_TradeSkillUI.CraftRecipe then
-		self:SecureHook(C_TradeSkillUI, "CraftRecipe", "DoTradeSkillClassic")
+	if C_TradeSkillUI and C_TradeSkillUI.CraftRecipe then
+		self:SecureHook(C_TradeSkillUI, "CraftRecipe", "DoTradeSkill")
+		self:SecureHook(C_TradeSkillUI, "CraftEnchant", "DoTradeSkill")
+		self:SecureHook(C_TradeSkillUI, "CraftSalvage", "DoTradeSkill")
+		-- recrafting is always a single craft, and has no count argument
+		self:SecureHook(C_TradeSkillUI, "RecraftRecipe", "DoRecraft")
+		self:SecureHook(C_TradeSkillUI, "RecraftRecipeForOrder", "DoRecraft")
 	else
-		self:SecureHook("DoTradeSkill", "DoTradeSkillClassic")
+		self:SecureHook("DoTradeSkill")
 	end
 end
 
 function Tradeskill:OnDisable()
 	self:UnregisterAllEvents()
-end
-
-function Tradeskill:ADDON_LOADED(event, addon)
-	if addon == "Blizzard_Professions" then
-		self:SecureHook(ProfessionsFrame.CraftingPage, "CreateInternal", "DoTradeSkill")
-	end
 end
 
 function Tradeskill:UNIT_SPELLCAST_START(object, bar, unit, guid, spellID)
@@ -186,13 +176,13 @@ function Tradeskill:UNIT_SPELLCAST_DELAYED(event, unit)
 	end
 end
 
-function Tradeskill:DoTradeSkill(_, id, num)
+function Tradeskill:DoTradeSkill(id, num)
 	completedcasts = 0
 	repeattimes = tonumber(num) or 1
 end
 
-function Tradeskill:DoTradeSkillClassic(id, num)
-	self:DoTradeSkill(nil, id, num)
+function Tradeskill:DoRecraft()
+	self:DoTradeSkill(nil, 1)
 end
 
 function Tradeskill:ApplySettings()

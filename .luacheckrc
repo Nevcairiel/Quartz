@@ -93,7 +93,6 @@ read_globals = {
 	-- FrameXML Frames
 	"MirrorTimerContainer",
 	"UIParent",
-	"ProfessionsFrame.CraftingPage",
 
 	-- FrameXML Misc
 	"StaticPopupDialogs",
