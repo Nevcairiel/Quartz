@@ -94,7 +94,8 @@ function Tradeskill:OnEnable()
 	self:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", nil, "player")
 	self:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED", nil, "player")
 	self:RegisterUnitEvent("UNIT_SPELLCAST_DELAYED", nil, "player")
-	if WoWRetail or WoWForever then
+	-- Forever's profession window does not craft through CreateInternal?
+	if WoWRetail then
 		if ProfessionsFrame then
 			self:SecureHook(ProfessionsFrame.CraftingPage, "CreateInternal", "DoTradeSkill")
 		else
@@ -123,7 +124,10 @@ function Tradeskill:UNIT_SPELLCAST_START(object, bar, unit, guid, spellID)
 	end
 	local spell, displayName, icon, startTime, endTime, isTradeskill = UnitCastingInfo(unit)
 	if isTradeskill then
-		repeattimes = repeattimes or 1
+		if not repeattimes or completedcasts >= repeattimes then
+			repeattimes = 1
+			completedcasts = 0
+		end
 		duration = (endTime - startTime) / 1000
 		totaltime = duration * repeattimes
 		starttime = GetTime()
