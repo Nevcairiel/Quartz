@@ -418,6 +418,8 @@ local channelingTicks = WoWWrath and {
 	[GetSpellName(689)] = 5, -- drain life
 	[GetSpellName(1120)] = 5, -- drain soul
 	[GetSpellName(755)] = 10, -- health funnel
+	[GetSpellName(1316697)] = 6, -- wrack
+	
 } or {}
 
 
